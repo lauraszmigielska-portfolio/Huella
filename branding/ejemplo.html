@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muestra del branding</title>
+<link rel="stylesheet" href="branding.css">
+<style>
+  /* Solo para esta muestra */
+  .fila { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .pila { display: grid; gap: 1.75rem; }
+  .pila > * { min-width: 0; }
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 2rem; align-items: center; }
+  .colores { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 1rem; }
+  .color { padding: 5rem 1rem 1rem; border: var(--linea); border-radius: var(--radio); line-height: 1.4; }
+  .oscuro { color: var(--negro); }
+</style>
+</head>
+<body>
+
+<header class="seccion luz-portada" style="overflow: hidden; padding-bottom: clamp(7rem, 12vw, 10rem)">
+  <div class="dos">
+    <div class="pila">
+      <p class="etiqueta">Nombre del proyecto</p>
+      <h1>Titular fino con una palabra <em>especial</em></h1>
+      <p class="entradilla">Entradilla en Manrope, de dos líneas como mucho.</p>
+    </div>
+    <div class="con-cinta" style="width: min(100%, 20rem); margin: 2rem auto">
+      <div class="panel pila"><p class="etiqueta">pieza_principal</p><h3>Con la cinta de cromo detrás</h3><p>Aquí va lo que enseña el proyecto.</p></div>
+    </div>
+  </div>
+</header>
+
+<section class="seccion" style="padding-top: 0">
+  <div class="panel panel-montado pila">
+    <h3>Panel de cristal con filo de cromo</h3>
+    <input class="campo" placeholder="Campo de formulario" aria-label="Campo de ejemplo">
+    <div class="fila">
+      <button class="boton boton-principal">Principal</button>
+      <button class="boton">Secundario</button>
+    </div>
+    <p class="secundario">Texto secundario en gris.</p>
+  </div>
+</section>
+
+<section class="seccion luz-resultado">
+  <div class="dos">
+    <div class="halo" style="margin: auto">83</div>
+    <div class="pila"><h2>El dato <em>clave</em></h2><p>El halo rodea un solo número por página.</p></div>
+  </div>
+</section>
+
+<section class="seccion burdeos pila">
+  <h2>Pasos en <em>orden</em></h2>
+  <ol class="pasos">
+    <li>Primer paso, en una frase corta.</li>
+    <li>Segundo paso, en una frase corta.</li>
+  </ol>
+</section>
+
+<section class="seccion ciruela pila">
+  <h2>Todos los <em>colores</em></h2>
+  <div class="colores">
+    <div class="color" style="background: var(--negro)"><b>Negro</b><br>#110D10</div>
+    <div class="color" style="background: var(--ciruela)"><b>Ciruela</b><br>#21151F</div>
+    <div class="color" style="background: var(--burdeos)"><b>Burdeos</b><br>#482638</div>
+    <div class="color oscuro" style="background: var(--electrico)"><b>Rosa eléctrico</b><br>#E65B9D</div>
+    <div class="color oscuro" style="background: var(--intenso)"><b>Rosa intenso</b><br>#F078B5</div>
+    <div class="color oscuro" style="background: var(--empolvado)"><b>Rosa empolvado</b><br>#C77A9F</div>
+    <div class="color oscuro" style="background: var(--suave)"><b>Rosa suave</b><br>#F2B6D1</div>
+    <div class="color oscuro" style="background: var(--perla)"><b>Perla</b><br>#F8EDF3</div>
+    <div class="color oscuro" style="background: var(--lavanda)"><b>Lavanda</b><br>#C8B9CE</div>
+    <div class="color oscuro" style="background: var(--gris)"><b>Gris</b><br>#A99DA5</div>
+    <div class="color oscuro" style="background: var(--cromo)"><b>Cromo</b><br>#D8D3DB</div>
+    <div class="color oscuro" style="background: var(--reflejo)"><b>Reflejo</b><br>#F2EEF3</div>
+  </div>
+  <div class="dos">
+    <article class="tarjeta"><h3>Tarjeta</h3><p>Texto de la tarjeta en Manrope.</p></article>
+    <article class="tarjeta"><h3>Chips</h3><p class="fila"><span class="chip chip-cromo">bien</span><span class="chip">aviso</span><span class="chip chip-rosa">falta</span></p></article>
+  </div>
+  <div class="tabla"><table>
+    <thead><tr><th scope="col">Palabra</th><th scope="col">Importancia</th></tr></thead>
+    <tbody><tr><td>Git</td><td>alta</td></tr><tr><td>Docker</td><td>baja</td></tr></tbody>
+  </table></div>
+</section>
+
+<footer class="seccion luz-pie pila">
+  <h2>Diseñado y programado por <em>Laura</em></h2>
+  <p>Pie con la luz rosa en la esquina inferior derecha.</p>
+</footer>
+
+</body>
+</html>

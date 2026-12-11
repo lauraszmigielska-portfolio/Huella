@@ -1,0 +1,2 @@
+# El .bat necesita finales de linea de Windows, tambien al descargar el ZIP
+*.bat text eol=crlf

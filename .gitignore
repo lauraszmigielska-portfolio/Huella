@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.vscode/
+
+# Privacidad: nunca se sube qué apps uso ni cuáles he excluido.
+data/
+*.db
+*.db-journal
+config/settings.json
+config/settings.tmp
+
+# Copia de branding/ que se genera al arrancar
+static/

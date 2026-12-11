@@ -1,0 +1,196 @@
+/* Branding para copiar en cualquier web. Necesita las carpetas fuentes/ e imagenes/ al lado. */
+
+@font-face { font-family: "Space Grotesk"; src: url("fuentes/space-grotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("fuentes/manrope.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fuentes/cormorant-garamond-italic.woff2") format("woff2"); font-weight: 300 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fuentes/ibm-plex-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("fuentes/ibm-plex-mono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  /* Superficies */
+  --negro: #110D10;
+  --ciruela: #21151F;
+  --burdeos: #482638;
+  /* Rosas */
+  --electrico: #E65B9D;
+  --intenso: #F078B5;
+  --empolvado: #C77A9F;
+  --suave: #F2B6D1;
+  /* Claros y metal */
+  --perla: #F8EDF3;
+  --lavanda: #C8B9CE;
+  --gris: #A99DA5;
+  --cromo: #D8D3DB;
+  --reflejo: #F2EEF3;
+
+  --font-heading: "Space Grotesk", "Segoe UI", sans-serif;
+  --font-accent: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Manrope", "Segoe UI", sans-serif;
+  --font-code: "IBM Plex Mono", Consolas, monospace;
+
+  --text-h1: clamp(2.9rem, 6.6vw, 5.5rem);
+  --text-h2: clamp(2.3rem, 5vw, 3.9rem);
+  --text-h3: 1.5rem;
+  --text-h4: 1.25rem;
+  --text-lead: 1.2rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+
+  --radio: 14px;
+  --radio-panel: 22px;
+  --linea: 1px solid color-mix(in srgb, var(--empolvado) 26%, transparent);
+  --cristal: color-mix(in srgb, var(--ciruela) 72%, transparent);
+  --brillo: 0 0 28px color-mix(in srgb, var(--electrico) 38%, transparent);
+  --sombra: 0 30px 80px rgb(17 13 16 / 0.65);
+  --filo: linear-gradient(150deg, var(--reflejo), var(--empolvado) 22%, var(--burdeos) 50%, var(--burdeos) 72%, var(--suave));
+
+  --seccion-y: clamp(3rem, 7vw, 6rem);
+  --seccion-x: max(1.25rem, calc((100% - 1120px) / 2));
+}
+
+/* --- Base --- */
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--negro); color: var(--perla); font: 400 var(--text-body)/1.6 var(--font-body); }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-heading); font-weight: 400; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+h1, h2 { font-weight: 300; letter-spacing: -0.045em; }
+h1 { font-size: var(--text-h1); line-height: 1; max-width: 9em; }
+h2 { font-size: var(--text-h2); line-height: 1.08; }
+h3 { font-size: var(--text-h3); }
+h4 { font-size: var(--text-h4); }
+p { margin: 0; max-width: 65ch; color: var(--cromo); }
+a { color: var(--suave); }
+.entradilla { max-width: 32rem; font-size: var(--text-lead); }
+.secundario { font-size: var(--text-small); color: var(--gris); }
+.etiqueta { font-family: var(--font-code); font-size: var(--text-small); letter-spacing: 0.04em; color: var(--suave); }
+
+/* Una palabra en cursiva por titular: <h2>Tu <em>resultado</em></h2> */
+:is(h1, h2) em { font-family: var(--font-accent); font-weight: 400; font-style: italic; font-size: 1.2em; line-height: 0.8; letter-spacing: -0.02em; color: var(--intenso); }
+
+/* --- Secciones --- */
+
+.seccion { position: relative; display: flow-root; padding: var(--seccion-y) var(--seccion-x); }
+.luz-portada { background: url("imagenes/luz_portada.webp") right top / 100% 100%; }     /* texto a la izquierda */
+.luz-resultado { background: url("imagenes/luz_resultado.webp") left center / 100% 100%; }   /* halo a la izquierda */
+.luz-pie { background: url("imagenes/luz_pie.webp") right bottom / 100% 100%; }
+.burdeos { background: linear-gradient(var(--negro), var(--burdeos) 45%, var(--ciruela)); }
+.ciruela { background: linear-gradient(var(--ciruela), var(--negro)); }
+
+/* --- Cristal con filo de cromo --- */
+
+.panel {
+  position: relative;
+  padding: clamp(1.25rem, 3.5vw, 2.75rem);
+  border-radius: var(--radio-panel);
+  background: color-mix(in srgb, var(--ciruela) 82%, transparent);
+  backdrop-filter: blur(22px);
+  box-shadow: var(--sombra);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--filo);
+  mask: linear-gradient(var(--negro) 0 0) content-box exclude, linear-gradient(var(--negro) 0 0);
+  pointer-events: none;
+}
+.panel-montado { margin-top: clamp(-6rem, -8vw, -4rem); } /* se monta sobre la sección anterior */
+
+/* --- Halo de cromo: <div class="halo">83</div> --- */
+
+.halo {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: min(100%, 23rem);
+  aspect-ratio: 1;
+  font: 300 clamp(5rem, 11vw, 8.5rem)/1 var(--font-heading);
+  letter-spacing: -0.06em;
+}
+.halo::before { content: ""; position: absolute; inset: 0; background: url("imagenes/cromo.webp") center / contain no-repeat; }
+
+/* --- Cinta de cromo, detrás de una pieza: <div class="con-cinta"><div class="panel">…</div></div> --- */
+
+.con-cinta { position: relative; isolation: isolate; }
+.con-cinta::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 46rem;
+  aspect-ratio: 10 / 7;
+  translate: -52% -52%;
+  background: url("imagenes/cinta.webp") center / contain no-repeat;
+  mask: linear-gradient(transparent, var(--negro) 16%, var(--negro) 70%, transparent 96%);
+  pointer-events: none;
+  animation: ondear 12s ease-in-out infinite alternate;
+}
+@keyframes ondear { from { transform: translateY(-5px) rotate(-0.6deg); } to { transform: translateY(5px) rotate(0.8deg); } }
+
+/* --- Componentes --- */
+
+.boton {
+  display: inline-block;
+  min-height: 3.25rem;
+  padding: 0.75rem 2rem;
+  border: 1px solid var(--electrico);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--perla);
+  font: 600 1.05rem/1.5 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.boton:hover { background-color: color-mix(in srgb, var(--electrico) 16%, transparent); border-color: var(--suave); box-shadow: var(--brillo); transform: translateY(-2px); }
+/* Sobre el rosa el texto va en negro: en blanco no se lee bien. */
+.boton-principal { border-color: transparent; background: linear-gradient(100deg, var(--electrico), var(--intenso) 45%, var(--suave)) border-box; color: var(--negro); }
+.boton-principal:hover { border-color: transparent; }
+:focus-visible { outline: 2px solid var(--reflejo); outline-offset: 4px; }
+
+.tarjeta { padding: 1.25rem 1.5rem; border: var(--linea); border-radius: var(--radio); background: var(--cristal); transition: border-color 0.25s, background-color 0.25s; }
+.tarjeta:hover { border-color: var(--empolvado); background: color-mix(in srgb, var(--burdeos) 45%, transparent); }
+.tarjeta :is(h3, h4) { margin-bottom: 0.4rem; }
+
+.chip { display: inline-block; padding: 0.2rem 0.8rem; border: 1px solid var(--cromo); border-radius: 999px; font: 500 var(--text-small)/1.6 var(--font-code); color: var(--perla); }
+.chip-cromo { background: linear-gradient(120deg, var(--reflejo), var(--lavanda)); color: var(--negro); }
+.chip-rosa { background: var(--electrico); border-color: var(--electrico); color: var(--negro); }
+
+.campo {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--empolvado) 62%, transparent);
+  border-radius: var(--radio);
+  background: color-mix(in srgb, var(--negro) 62%, transparent);
+  color: var(--perla);
+  font: inherit;
+  caret-color: var(--intenso);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.campo::placeholder { color: var(--gris); opacity: 1; }
+.campo:hover { border-color: var(--intenso); }
+.campo:focus { outline: 0; border-color: var(--intenso); box-shadow: 0 0 0 1px var(--intenso), var(--brillo); }
+
+/* Lista con números en cursiva: <ol class="pasos"> */
+.pasos { max-width: 56rem; margin: 0; padding: 0; list-style: none; counter-reset: n; }
+.pasos li { display: grid; grid-template-columns: 4.5rem 1fr; align-items: baseline; padding: 1.1rem 0; border-top: var(--linea); font-size: 1.15rem; counter-increment: n; }
+.pasos li::before { content: counter(n); font: italic 400 3rem/0.8 var(--font-accent); color: var(--intenso); }
+
+.tabla { overflow-x: auto; border: var(--linea); border-radius: var(--radio); background: var(--cristal); }
+.tabla table { width: 100%; border-collapse: collapse; }
+.tabla :is(th, td) { padding: 0.85rem 1.5rem; text-align: left; }
+.tabla th { background: color-mix(in srgb, var(--burdeos) 65%, transparent); font: 500 var(--text-small)/1.6 var(--font-code); color: var(--suave); }
+.tabla td { border-top: var(--linea); }
+
+@media (max-width: 700px) {
+  .luz-portada { background-size: 220% 100%; background-position: 85% top; }
+  .con-cinta::before { width: 35rem; }
+  .pasos li { grid-template-columns: 3rem 1fr; }
+  .tabla :is(th, td) { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

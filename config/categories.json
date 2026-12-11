@@ -1,0 +1,8 @@
+{
+  "Programar": ["code.exe", "cursor.exe", "devenv.exe", "pycharm64.exe", "idea64.exe", "WindowsTerminal.exe", "powershell.exe", "cmd.exe", "notepad++.exe"],
+  "Navegar": ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe"],
+  "Comunicación": ["whatsapp.exe", "whatsapp.root.exe", "telegram.exe", "discord.exe", "slack.exe", "ms-teams.exe", "zoom.exe", "outlook.exe", "olk.exe", "thunderbird.exe"],
+  "Edición": ["Resolve.exe", "Photoshop.exe", "Illustrator.exe", "capcut.exe", "figma.exe"],
+  "Documentos": ["winword.exe", "excel.exe", "powerpnt.exe", "notion.exe", "obsidian.exe", "acrobat.exe", "notepad.exe"],
+  "Otros": []
+}

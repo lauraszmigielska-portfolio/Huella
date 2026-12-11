@@ -1,0 +1,9 @@
+# Para usar la app
+streamlit>=1.57
+pandas>=2.2
+altair>=5.4
+psutil>=6
+pywin32>=306; sys_platform == "win32"
+
+# Para las pruebas
+pytest>=8

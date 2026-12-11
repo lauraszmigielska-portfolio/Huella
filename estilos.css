@@ -1,0 +1,244 @@
+/* Formas de la pantalla. Los colores, las fuentes y --radio salen de branding/theme.json. */
+:root {
+  --text-h1: clamp(2.7rem, 5.4vw, 4.4rem);
+  --text-h2: clamp(2.3rem, 5vw, 3.9rem);
+  --text-h3: 1.5rem;
+  --text-h5: 1.05rem;
+  --text-lead: 1.2rem;
+  --text-small: 0.875rem;
+
+  --linea: 1px solid color-mix(in srgb, var(--line) 26%, transparent);
+  --cristal: color-mix(in srgb, var(--surface) 72%, transparent);
+  --brillo: 0 0 28px color-mix(in srgb, var(--primary) 38%, transparent);
+  --sombra: 0 30px 80px color-mix(in srgb, var(--background) 65%, transparent);
+  --filo: linear-gradient(150deg, var(--shine), var(--line) 22%, var(--surface-deep) 50%, var(--surface-deep) 72%, var(--soft));
+}
+
+/* --- Página a todo el ancho --- */
+
+.stApp { background: var(--background); color: var(--text); }
+[data-testid="stHeader"] { display: none; }
+.stMainBlockContainer { max-width: none; padding: 0; font-family: var(--font-main); }
+.stMainBlockContainer > [data-testid="stVerticalBlock"],
+.stMainBlockContainer > [data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"] > [data-testid="stVerticalBlock"]:not([class*="st-key-"]) { gap: 0; }
+
+[class*="st-key-seccion_"] {
+  position: relative;
+  padding: clamp(2.5rem, 6vw, 5rem) max(1.25rem, calc((100% - 1120px) / 2));
+  gap: 2rem;
+}
+.st-key-seccion_portada {
+  overflow: hidden;
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  background: url("app/static/imagenes/luz_portada.webp") right top / 100% 100%;
+}
+.st-key-seccion_hoy { background: url("app/static/imagenes/luz_resultado.webp") left top / 100% 46rem no-repeat; }
+.st-key-seccion_semana { background: linear-gradient(var(--background), var(--surface)); }
+.st-key-seccion_horas { background: linear-gradient(var(--surface), var(--background)); }
+.st-key-seccion_pie { background: url("app/static/imagenes/luz_pie.webp") right bottom / 100% 100%; }
+
+/* --- Cristal con filo de cromo: estado, ajustes y firma --- */
+
+.st-key-estado, .st-key-panel, .autora {
+  position: relative;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--sombra);
+}
+.st-key-estado { justify-content: center; gap: 1rem; min-height: 13.5rem; padding: 1.75rem 11rem 1.75rem 2rem; }
+.st-key-panel { gap: 1.75rem; padding: clamp(1.25rem, 3.5vw, 2.75rem); }
+.st-key-estado::before, .st-key-panel::before, .autora::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--filo);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.st-key-acciones { padding-top: 1.75rem; border-top: var(--linea); }
+
+/* El logo como lector de huella, a la derecha del estado */
+[data-testid="stElementContainer"]:has(.lector) { position: absolute; top: 50%; right: 1.75rem; width: 8.5rem; translate: 0 -50%; }
+.lector { position: relative; }
+.lector img { display: block; width: 100%; filter: grayscale(0.7); opacity: 0.4; transition: opacity 0.6s, filter 0.6s; }
+.lector.leyendo img { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--primary) 55%, transparent)); opacity: 1; }
+.lector.leyendo::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 6%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--shine) 20%, var(--shine) 80%, transparent);
+  box-shadow: 0 0 14px 2px var(--primary);
+  animation: leer 5s ease-in-out infinite alternate;
+}
+@keyframes leer { from { top: 6%; } to { top: 93%; } }
+
+/* --- La huella de hoy: 24 horas en barras de un cuarto de hora --- */
+
+.huella { margin-top: clamp(0.5rem, 2vw, 1.5rem); }
+.huella p { margin: 0; }
+.huella-cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem 2rem; margin-bottom: 1.5rem; }
+.huella-cabecera p { font-family: var(--font-code); font-size: var(--text-small); letter-spacing: 0.04em; color: var(--soft); }
+.pista { position: relative; display: grid; grid-template-columns: repeat(96, 1fr); align-items: end; height: 7rem; border-bottom: var(--linea); }
+.pista i { justify-self: center; width: 62%; height: 3px; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--line) 30%, transparent); }
+.pista i.uso { height: var(--alto); }
+/* La hora que es ahora */
+.pista::after { content: ""; position: absolute; top: -0.5rem; bottom: 0; left: var(--ahora); width: 1px; background: var(--shine); box-shadow: var(--brillo); }
+.reloj { display: grid; grid-template-columns: repeat(4, 1fr); padding-top: 0.6rem; font-family: var(--font-code); font-size: var(--text-small); color: var(--text-muted); }
+
+/* --- Texto --- */
+
+.stMainBlockContainer :is(h1, h2, h3) {
+  margin: 0;
+  padding: 0;
+  color: var(--text);
+  font-family: var(--font-headings);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.stMainBlockContainer :is(h1, h2) { font-weight: 300; letter-spacing: -0.045em; }
+.stMainBlockContainer h1 { font-size: var(--text-h1); line-height: 1; max-width: 9em; }
+.stMainBlockContainer h2 { font-size: var(--text-h2); line-height: 1.08; }
+.stMainBlockContainer h3 { font-size: var(--text-h3); }
+.titular em {
+  color: var(--accent);
+  font-family: var(--font-highlight);
+  font-weight: 400;
+  font-style: italic;
+  font-size: 1.2em;
+  line-height: 0.8;
+  letter-spacing: -0.02em;
+}
+.marca { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 clamp(1.5rem, 3vw, 2.5rem); font-family: var(--font-code); letter-spacing: 0.12em; color: var(--text); }
+.marca img { height: 2rem; }
+.entradilla { margin: 0; max-width: 32rem; font-size: var(--text-lead); line-height: 1.6; color: var(--text-body); }
+.nota { margin: 0; max-width: 42rem; line-height: 1.65; color: var(--text-body); }
+.chip + .nota { margin-top: 0.9rem; }
+.cifra { margin: 0; font-family: var(--font-headings); font-weight: 300; font-size: 3.5rem; line-height: 1; letter-spacing: -0.05em; color: var(--soft); }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { font-size: var(--text-small); line-height: 1.55; color: var(--text-muted); opacity: 1; }
+
+/* El estado se lee en la palabra, no solo en el color. */
+.chip { display: inline-block; margin: 0; padding: 0.2rem 0.8rem; border: 1px solid var(--text-body); border-radius: 999px; font: 500 var(--text-small)/1.6 var(--font-code); color: var(--text); }
+.chip.bien { background: linear-gradient(120deg, var(--shine), var(--metal)); color: var(--background); }
+.chip.falta { background: var(--primary); border-color: var(--primary); color: var(--background); }
+
+/* --- Hoy --- */
+
+.total { text-align: center; }
+.total p { margin: 0; line-height: 1.6; color: var(--text-body); }
+.total p + p { font-size: var(--text-small); color: var(--text-muted); }
+.total strong {
+  position: relative;
+  display: grid;
+  place-content: center;
+  width: min(100%, 23rem);
+  aspect-ratio: 1;
+  margin: 0 auto 0.5rem;
+  font-family: var(--font-headings);
+  font-weight: 300;
+  font-size: 4.6rem;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  color: var(--text);
+}
+.total strong::before { content: ""; position: absolute; inset: 0; background: url("app/static/imagenes/cromo.webp") center / contain no-repeat; }
+.total small { margin-left: 0.12em; font-size: 0.34em; letter-spacing: 0; color: var(--text-body); }
+
+.stMainBlockContainer :is(.top, .categorias, .leyenda) { margin: 0; padding: 0; list-style: none; }
+.stMainBlockContainer :is(.top, .categorias) { margin-top: 1rem; }
+.stMainBlockContainer :is(.top, .categorias, .leyenda) li { margin: 0; padding: 0; }
+.stMainBlockContainer :is(.top, .categorias) li { display: grid; align-items: baseline; gap: 0.6rem 1rem; padding: 1rem 0; border-top: var(--linea); }
+.top li { grid-template-columns: 1fr auto; }
+.categorias li { grid-template-columns: auto 1fr auto 7.5rem; }
+:is(.top, .categorias) :is(b, i) { font-weight: 500; font-style: normal; font-variant-numeric: tabular-nums; }
+:is(.top, .categorias) b { text-align: right; white-space: nowrap; color: var(--soft); }
+:is(.top, .categorias) i { color: var(--text-muted); font-size: var(--text-small); }
+.top .app { min-width: 0; overflow-wrap: anywhere; font-size: var(--text-h5); font-weight: 600; }
+.top .app i { margin-left: 0.5rem; font-weight: 400; }
+.top .barra { grid-column: 1 / -1; height: 4px; width: var(--parte); border-radius: 0 4px 4px 0; background: var(--primary); }
+.muestra { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: 4px; }
+.muestra.raya { width: 1.4rem; height: 2px; border-radius: 0; background: var(--metal); }
+
+/* --- Gráficos --- */
+
+.leyenda { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+.leyenda li { display: flex; align-items: center; gap: 0.6rem; font-size: var(--text-small); color: var(--text-body); }
+.escala { display: flex; align-items: center; gap: 0.75rem; margin: 0; font-size: var(--text-small); color: var(--text-body); }
+.escala .degradado { width: 10rem; height: 8px; border-radius: 999px; }
+/* La etiqueta que sale al pasar el ratón */
+#vg-tooltip-element, .vg-tooltip { padding: 0.75rem 1rem !important; border: var(--linea) !important; border-radius: var(--radio) !important; background: var(--surface) !important; color: var(--text) !important; font: 400 var(--text-small)/1.6 var(--font-main) !important; }
+#vg-tooltip-element td.key { color: var(--text-muted) !important; }
+
+.tabla { overflow-x: auto; border: var(--linea); border-radius: var(--radio); background: var(--cristal); }
+.tabla table { width: 100%; margin: 0; border-collapse: collapse; color: var(--text); }
+.tabla :is(th, td) { padding: 0.7rem 1.25rem; text-align: left; border: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tabla th { background: color-mix(in srgb, var(--surface-deep) 65%, transparent); font: 500 var(--text-small)/1.6 var(--font-code); color: var(--soft); }
+.tabla td { border-top: var(--linea); }
+.tabla td + td { color: var(--text-body); }
+[data-testid="stExpander"] details { border: var(--linea); border-radius: var(--radio); background: transparent; }
+
+/* --- Botones y campos --- */
+
+.stMainBlockContainer :is(.stButton, .stPopover, .stFormSubmitButton) button, [data-testid="stPopoverBody"] button {
+  min-height: 2.9rem;
+  padding: 0.5rem 1.6rem;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.stMainBlockContainer :is(.stButton, .stPopover, .stFormSubmitButton) button p { font-family: var(--font-main); font-weight: 600; }
+.stMainBlockContainer :is(.stButton, .stPopover, .stFormSubmitButton) button:is(:hover, :active), [data-testid="stPopoverBody"] button:hover {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  border-color: var(--soft);
+  color: var(--text);
+  box-shadow: var(--brillo);
+  transform: translateY(-2px);
+}
+/* Sobre el rosa el texto va en negro: en blanco no se lee bien. */
+.stMainBlockContainer button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"]),
+.stMainBlockContainer button:is([data-testid="stBaseButton-primary"], [data-testid="stBaseButton-primaryFormSubmit"]):is(:hover, :active) {
+  border-color: transparent;
+  background: linear-gradient(100deg, var(--primary), var(--accent) 45%, var(--soft)) border-box;
+  color: var(--background);
+}
+.stMainBlockContainer button:focus-visible { outline: 2px solid var(--shine); outline-offset: 4px; }
+.stMainBlockContainer label p { font-weight: 600; color: var(--text); }
+/* Las etiquetas de apps excluidas: el rosa plano se reserva para la acción principal. */
+.stMultiSelect [data-tag] { background: var(--surface-deep); color: var(--text); }
+[data-testid="stAlertContainer"] { background: color-mix(in srgb, var(--surface-deep) 70%, transparent); border: 1px solid var(--primary); border-radius: var(--radio); }
+[data-testid="stAlertContainer"] * { color: var(--text); }
+
+/* --- Pie --- */
+
+.autora { max-width: 27rem; margin-left: auto; padding: 1.75rem 2rem; }
+.autora p { margin: 0; color: var(--text-body); }
+.autora .autora-cabecera, .autora dt { font-family: var(--font-code); font-size: var(--text-small); font-weight: 400; color: var(--soft); }
+.autora .autora-nombre { margin: 1.5rem 0 0.3rem; font-family: var(--font-headings); font-weight: 300; font-size: clamp(1.8rem, 3.2vw, 2.4rem); line-height: 1.15; letter-spacing: -0.035em; color: var(--text); }
+.autora dl { display: flex; gap: 2.5rem; margin: 1.5rem 0 0; padding: 1.1rem 0 0; border-top: var(--linea); }
+.stMainBlockContainer .autora :is(dt, dd) { margin: 0; padding: 0; }
+.autora dd { font-weight: 600; color: var(--text); }
+
+@media (max-width: 700px) {
+  .st-key-seccion_portada { background-size: 220% 100%; background-position: 85% top; }
+  .pista { height: 5.5rem; }
+  .st-key-estado { padding: 1.5rem 8.5rem 1.5rem 1.5rem; }
+  [data-testid="stElementContainer"]:has(.lector) { right: 1rem; width: 7rem; }
+  .categorias li { grid-template-columns: auto 1fr auto 6.2rem; }
+  .total strong { width: min(100%, 19rem); font-size: 4rem; }
+  .tabla :is(th, td) { padding-inline: 1rem; }
+  .autora { margin-left: 0; padding: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,33 @@
+{
+  "brand_name": "Laura Szmigielska",
+  "colors": {
+    "primary": "#E65B9D",
+    "accent": "#F078B5",
+    "background": "#110D10",
+    "surface": "#21151F",
+    "surface_deep": "#482638",
+    "text": "#F8EDF3",
+    "text_body": "#D8D3DB",
+    "text_muted": "#A99DA5",
+    "line": "#C77A9F",
+    "soft": "#F2B6D1",
+    "metal": "#C8B9CE",
+    "shine": "#F2EEF3"
+  },
+  "series": ["#E65B9D", "#F2EEF3", "#8A4A6B", "#C8B9CE", "#C77A9F"],
+  "series_other": "#6F626B",
+  "fonts": {
+    "main": "Manrope",
+    "headings": "Space Grotesk",
+    "highlight": "Cormorant Garamond",
+    "code": "IBM Plex Mono"
+  },
+  "font_files": [
+    { "family": "Space Grotesk", "file": "fuentes/space-grotesk.woff2", "weight": "300 700" },
+    { "family": "Manrope", "file": "fuentes/manrope.woff2", "weight": "200 800" },
+    { "family": "Cormorant Garamond", "file": "fuentes/cormorant-garamond-italic.woff2", "weight": "300 700", "style": "italic" },
+    { "family": "IBM Plex Mono", "file": "fuentes/ibm-plex-mono-400.woff2", "weight": "400" },
+    { "family": "IBM Plex Mono", "file": "fuentes/ibm-plex-mono-500.woff2", "weight": "500" }
+  ],
+  "radius": 14
+}
