@@ -10,9 +10,7 @@ Estética femenina, oscura y futurista: elegante y tecnológica, nunca infantil.
 
 ## Icono
 
-Un 76 dentro del aro de cromo, en `ats-check.ico`. El 76 es simbólico: la nota que tomo como buena. No es un corte oficial, porque cada empresa configura su ATS. Es el mismo número del círculo de la cabecera.
-
-En tamaños pequeños el cromo no se distingue: ahí el aro es liso y, en los más pequeños, queda solo el número.
+Una huella dactilar de cromo con puntos rosa, en `huella.svg` (original), `huella.png` y `huella.ico` (pestaña del navegador).
 
 ## Colores
 

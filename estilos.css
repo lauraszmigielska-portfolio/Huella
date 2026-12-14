@@ -132,6 +132,9 @@
 
 /* --- Hoy --- */
 
+.st-key-elegir_dia { flex-wrap: wrap; gap: 0.5rem; margin-top: -0.75rem; }
+.st-key-elegir_dia :is(.stButton) button { min-height: 2.6rem; padding: 0.3rem 0.9rem; }
+
 .total { text-align: center; }
 .total p { margin: 0; line-height: 1.6; color: var(--text-body); }
 .total p + p { font-size: var(--text-small); color: var(--text-muted); }

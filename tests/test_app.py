@@ -53,6 +53,24 @@ def test_con_datos_de_verdad():
     assert "Mi_app" not in html(app)
 
 
+def test_ver_dias_anteriores():
+    conn = storage.conectar()
+    hace_dos_dias = time.time() - 2 * 86400
+    storage.abrir_sesion(conn, "antiguo.exe", None, None, hace_dos_dias, fin=hace_dos_dias + 600)
+    storage.abrir_sesion(conn, "Code.exe", None, None, time.time() - 30, fin=time.time())
+    conn.close()
+    app = abrir()
+    assert "Tu día de <em>hoy</em>" in html(app) and "Antiguo" not in html(app)
+    next(b for b in app.button if b.key == "dia_antes").click().run()
+    next(b for b in app.button if b.key == "dia_antes").click().run()
+    assert not app.exception
+    texto = html(app)
+    assert "Antiguo" in texto and "10 min" in texto and "Tu día de" not in texto
+    assert next(b for b in app.button if b.key == "dia_antes").disabled  # no hay nada antes
+    pulsar(app, "Volver a hoy")
+    assert "Tu día de <em>hoy</em>" in html(app)
+
+
 def test_guardar_ajustes():
     app = abrir()
     app.number_input[0].set_value(300)

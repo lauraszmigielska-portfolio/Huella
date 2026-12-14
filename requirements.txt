@@ -3,6 +3,7 @@ streamlit>=1.57
 pandas>=2.2
 altair>=5.4
 psutil>=6
+pycaw>=20240316
 pywin32>=306; sys_platform == "win32"
 
 # Para las pruebas

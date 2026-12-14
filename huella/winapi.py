@@ -4,6 +4,7 @@ Para probarlo solo:  python -m huella.winapi
 """
 
 import ctypes
+import logging
 import time
 from ctypes import wintypes
 from typing import NamedTuple
@@ -58,6 +59,23 @@ def _app_dentro_del_marco(hwnd, pid_marco):
     win32gui.EnumChildWindows(hwnd, lambda hija, _: pids.append(_pid(hija)) or True, None)
     otro = next((pid for pid in pids if pid != pid_marco), None)
     return psutil.Process(otro).name() if otro else None
+
+
+def suena(app):
+    """True si esa app está sonando ahora mismo: una película, un vídeo o una llamada.
+
+    Cuenta el sonido real, no una salida de audio abierta en silencio. El navegador
+    suena desde procesos hijos con el mismo nombre, así que comparo por nombre.
+    """
+    try:
+        from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
+        for sesion in AudioUtilities.GetAllSessions():
+            if sesion.Process and sesion.Process.name().lower() == app.lower():
+                if sesion._ctl.QueryInterface(IAudioMeterInformation).GetPeakValue() > 0.0005:
+                    return True
+    except Exception as error:  # el sonido es una ayuda: si Windows no responde, sigo sin él
+        logging.warning("No he podido mirar el sonido: %s", error)
+    return False
 
 
 def segundos_sin_input():

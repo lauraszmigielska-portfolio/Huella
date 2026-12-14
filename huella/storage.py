@@ -57,6 +57,11 @@ def leer_sesiones(conn, desde, hasta):
     ).fetchall()
 
 
+def primer_inicio(conn):
+    """Inicio de la primera sesión guardada, o None si no hay ninguna."""
+    return conn.execute("SELECT MIN(start_ts) FROM sessions").fetchone()[0]
+
+
 def apps_registradas(conn):
     return [app for (app,) in conn.execute("SELECT DISTINCT app FROM sessions ORDER BY app COLLATE NOCASE")]
 

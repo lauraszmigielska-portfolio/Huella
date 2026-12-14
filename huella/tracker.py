@@ -11,7 +11,31 @@ import time
 from huella import categories, privacy, settings, storage, winapi
 
 GUARDAR_CADA = 15  # segundos: lo máximo que se pierde si el PC se apaga de golpe
+MIRAR_SONIDO = 20  # segundos sin tocar nada a partir de los que se mira si algo suena
 SALTO = 30         # si entre dos miradas pasa más que esto, el PC ha estado suspendido
+
+
+class Actividad:
+    """Cuánto hace que no estás usando el ordenador.
+
+    Tocar el teclado o el ratón cuenta, y que suene la app que tienes delante también:
+    viendo una película no se toca nada. Cuando el sonido para, la inactividad empieza
+    a contar desde ese momento, no desde la última vez que tocaste algo.
+    """
+
+    def __init__(self, suena=winapi.suena):
+        self.suena = suena
+        self.ultimo_sonido = None
+        self.mirado = None  # mirar el sonido cuesta unos milisegundos: basta cada 10 segundos
+
+    def segundos(self, ahora, ventana, sin_input):
+        if ventana is not None and sin_input > MIRAR_SONIDO and (self.mirado is None or ahora - self.mirado >= 10):
+            self.mirado = ahora
+            if self.suena(ventana.app):
+                self.ultimo_sonido = ahora
+        if self.ultimo_sonido is None:
+            return sin_input
+        return max(0, min(sin_input, ahora - self.ultimo_sonido))
 
 
 class Registrador:
@@ -76,12 +100,14 @@ def registrar():
     ajustes = settings.AjustesVivos()
     conn = storage.conectar()
     registrador = Registrador(conn, categories.leer_categorias())
+    actividad = Actividad()
     try:
         parar = False
         while not parar:
             try:
-                registrador.mirar(
-                    time.time(), winapi.ventana_activa(), winapi.segundos_sin_input(), ajustes.actuales())
+                ahora, ventana = time.time(), winapi.ventana_activa()
+                sin_actividad = actividad.segundos(ahora, ventana, winapi.segundos_sin_input())
+                registrador.mirar(ahora, ventana, sin_actividad, ajustes.actuales())
             except storage.sqlite3.OperationalError as error:
                 logging.error("No he podido guardar (%s). Lo intento otra vez.", error)
             parar = winapi.esperar(aviso, ajustes.valor.intervalo_s)

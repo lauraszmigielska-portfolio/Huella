@@ -61,7 +61,9 @@ Huella no se conecta a internet. El panel solo se puede abrir desde tu ordenador
 
 - Cada 2 segundos mira la ventana en primer plano. Guarda sesiones con inicio y fin, no una fila por mirada.
 - Si pasan 120 segundos sin tocar teclado ni ratón, ese rato cuenta como inactivo **desde la última pulsación**.
+- Si la app que tienes delante suena, cuenta como uso aunque no toques nada: una película, un vídeo o una llamada. Cuando deja de sonar, la inactividad cuenta desde ese momento.
 - Si el PC se suspende, ese hueco no cuenta. Si se apaga de golpe, se pierden como mucho unos 15 segundos.
+- Con las flechas o el calendario de «Tu día de hoy» puedes ver cualquier día anterior y su semana.
 - La comparación con la semana pasada es hasta el mismo día y hora, no con la semana entera.
 - Las horas fuertes son la media de las últimas 4 semanas.
 
@@ -88,7 +90,8 @@ El logo de Huella es `branding/huella.svg`, y `huella.ico` y `huella.png` son el
 
 ## Limitaciones
 
-- Ver un vídeo o leer sin tocar nada cuenta como inactividad pasado el umbral.
+- Leer sin tocar nada, o ver un vídeo sin sonido, cuenta como inactividad pasado el umbral.
+- La música de la app que tienes delante cuenta como uso, aunque te hayas levantado.
 - Solo cuenta la ventana en primer plano, aunque tengas varios monitores.
 - No sabe qué web tienes abierta: el navegador es una sola app.
 

@@ -4,9 +4,10 @@ Los colores y las fuentes salen de branding/theme.json; las formas, de estilos.c
 """
 
 import time
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from html import escape
 from pathlib import Path
+from typing import NamedTuple
 
 import altair as alt
 import pandas as pd
@@ -121,37 +122,52 @@ def mostrar_estado():
 
 # --- Datos --------------------------------------------------------------------------------------
 
-def leer_datos(conn, ahora):
-    """Lo de las últimas cuatro semanas, y el total de la semana pasada hasta este mismo momento.
+class Datos(NamedTuple):
+    trozos: pd.DataFrame   # desde hace cuatro semanas, o desde la semana anterior a la del día elegido
+    antes: int | None      # semana anterior hasta este momento, si el día elegido es de esta semana
+    huella: list           # la de hoy, para la portada
+    primer_dia: date       # el primero con datos, hasta donde se puede ir hacia atrás
 
-    Comparar la semana a medias con la pasada entera no sería justo.
+
+def leer_datos(conn, ahora, elegido):
+    """Lo que necesitan el día elegido, su semana y las horas fuertes.
+
+    Si el día elegido es de esta semana, la comparo con la anterior hasta este mismo momento:
+    comparar una semana a medias con otra entera no sería justo.
     """
-    desde = dia.medianoche(ahora.date() - timedelta(days=7 * SEMANAS_HORAS - 1))
+    lunes = stats.lunes_de(elegido)
+    desde = dia.medianoche(min(ahora.date() - timedelta(days=7 * SEMANAS_HORAS - 1), lunes - timedelta(days=7)))
     sesiones = storage.leer_sesiones(conn, desde, ahora.timestamp())
-    lunes_pasado = dia.medianoche(stats.lunes_de(ahora.date()) - timedelta(days=7))
-    hace_una_semana = (ahora - timedelta(days=7)).timestamp()
-    return (stats.trocear(sesiones, desde, ahora.timestamp()),
-            stats.total_activo(stats.trocear(sesiones, lunes_pasado, hace_una_semana)),
-            dia.huella_del_dia(sesiones, ahora))
+    antes = None
+    if lunes == stats.lunes_de(ahora.date()):
+        antes = stats.total_activo(stats.trocear(
+            sesiones, dia.medianoche(lunes - timedelta(days=7)), (ahora - timedelta(days=7)).timestamp()))
+    primero = storage.primer_inicio(conn)
+    return Datos(stats.trocear(sesiones, desde, ahora.timestamp()), antes, dia.huella_del_dia(sesiones, ahora),
+                 datetime.fromtimestamp(primero).date() if primero else ahora.date())
 
 
-@st.cache_data(max_entries=2)
-def datos_ejemplo(ahora, _categorias, reglas):
-    """reglas solo sirve para que se vuelva a calcular si cambian las categorías."""
-    return leer_datos(demo.conexion(_categorias.de, ahora), ahora)
+@st.cache_data(max_entries=4)
+def datos_ejemplo(ahora, elegido, _categorias, reglas):
+    """reglas solo sirve para que se vuelva a calcular si cambian las categorías.
+
+    Devuelve una tupla normal: la caché no sabe guardar clases definidas en esta página.
+    """
+    return tuple(leer_datos(demo.conexion(_categorias.de, ahora), ahora, elegido))
 
 
-def cargar():
-    """Los datos que toca enseñar, reales o de ejemplo: (categorías, ahora, lo que da leer_datos)."""
+def cargar(elegido=None):
+    """Los datos que toca enseñar, reales o de ejemplo: (categorías, ahora, Datos)."""
     categorias = leer_categorias()
     if st.session_state.get("ejemplo"):
         ahora = demo.momento_ejemplo(datetime.now().date())
-        return categorias, ahora, datos_ejemplo(ahora, categorias, repr(vars(categorias)))
+        elegido = min(elegido or ahora.date(), ahora.date())
+        return categorias, ahora, Datos(*datos_ejemplo(ahora, elegido, categorias, repr(vars(categorias))))
     ahora = datetime.now()
     conn = storage.conectar()
     try:
         storage.recategorizar(conn, categorias.de)
-        return categorias, ahora, leer_datos(conn, ahora)
+        return categorias, ahora, leer_datos(conn, ahora, min(elegido or ahora.date(), ahora.date()))
     finally:
         conn.close()
 
@@ -159,7 +175,8 @@ def cargar():
 @st.fragment(run_every=30)
 def mostrar_huella():
     """El día de un vistazo: una barra cada cuarto de hora, más alta cuanto más uso, con el color de su categoría."""
-    categorias, ahora, (_, _, huella) = cargar()
+    categorias, ahora, datos = cargar()
+    huella = datos.huella
     colores = branding.colores_series(TEMA, categorias.nombres)
     barras = []
     for n, (categoria, parte) in enumerate(huella):
@@ -185,14 +202,43 @@ def mostrar_huella():
 
 @st.fragment(run_every=30)
 def mostrar_datos():
-    categorias, ahora, (trozos, antes, _) = cargar()
-    if trozos.empty:
+    # Sin elegir otro día, el panel sigue a hoy, también al pasar la medianoche.
+    elegido = st.session_state.get("dia") if st.session_state.get("dia_fijo") else None
+    categorias, ahora, datos = cargar(elegido)
+    if datos.trozos.empty:
         mostrar_vacio()
         return
-    hoy = trozos[trozos["fecha"] == ahora.date()]
-    mostrar_hoy(hoy, categorias, st.session_state.get("ejemplo", False))
-    mostrar_semana(trozos, antes, ahora)
-    mostrar_horas(trozos, ahora)
+    elegido = min(max(elegido or ahora.date(), datos.primer_dia), ahora.date())
+    st.session_state.dia = elegido
+    del_dia = datos.trozos[datos.trozos["fecha"] == elegido]
+    mostrar_dia(del_dia, elegido, ahora, datos.primer_dia, categorias, st.session_state.get("ejemplo", False))
+    mostrar_semana(datos.trozos, datos.antes, elegido, ahora)
+    recientes = datos.trozos[datos.trozos["fecha"] > ahora.date() - timedelta(days=7 * SEMANAS_HORAS)]
+    mostrar_horas(recientes, ahora)
+
+
+def mover_dia(dias, hoy):
+    st.session_state.dia = min(st.session_state.dia + timedelta(days=dias), hoy)
+    fijar_dia(hoy)
+
+
+def fijar_dia(hoy):
+    st.session_state.dia_fijo = st.session_state.dia != hoy
+
+
+def elegir_dia(elegido, ahora, primer_dia):
+    """Flechas y calendario para ir a otro día."""
+    hoy = ahora.date()
+    with st.container(horizontal=True, vertical_alignment="center", key="elegir_dia"):
+        st.button("", icon=":material/chevron_left:", key="dia_antes", help="Día anterior",
+                  disabled=elegido <= primer_dia, on_click=mover_dia, args=(-1, hoy))
+        st.date_input("Día", key="dia", min_value=primer_dia, max_value=hoy, format="DD/MM/YYYY",
+                      label_visibility="collapsed", width=150,
+                      on_change=fijar_dia, args=(hoy,))
+        st.button("", icon=":material/chevron_right:", key="dia_despues", help="Día siguiente",
+                  disabled=elegido >= hoy, on_click=mover_dia, args=(1, hoy))
+        if elegido != hoy:
+            st.button("Volver a hoy", key="dia_hoy", on_click=mover_dia, args=((hoy - elegido).days, hoy))
 
 
 def boton_ejemplo(texto, activar, clave):
@@ -211,13 +257,18 @@ def mostrar_vacio():
 
 # --- Hoy ----------------------------------------------------------------------------------------
 
-def mostrar_hoy(hoy, categorias, ejemplo):
+def mostrar_dia(hoy, elegido, ahora, primer_dia, categorias, ejemplo):
     with seccion("hoy"):
         if ejemplo:
             with st.container(horizontal=True, vertical_alignment="center", key="ejemplo"):
                 st.html('<p class="chip duda">datos de ejemplo, inventados</p>')
                 boton_ejemplo("Volver a mis datos", False, "ejemplo_volver")
-        titular("Tu día de <em>hoy</em>")
+        dias_atras = (ahora.date() - elegido).days
+        if dias_atras < 2:
+            titular(f"Tu día de <em>{'hoy' if dias_atras == 0 else 'ayer'}</em>")
+        else:
+            titular(f"Tu <em>{DIAS[elegido.weekday()]}</em>")
+        elegir_dia(elegido, ahora, primer_dia)
         activo = stats.total_activo(hoy)
         izquierda, derecha = st.columns([5, 7], gap="large", vertical_alignment="center")
         with izquierda:
@@ -231,7 +282,7 @@ def mostrar_hoy(hoy, categorias, ejemplo):
             if activo:
                 mostrar_top(hoy, categorias)
             else:
-                nota("Hoy aún no hay uso registrado.")
+                nota("Hoy aún no hay uso registrado." if elegido == ahora.date() else "Este día no hay uso registrado.")
         if activo:
             mostrar_categorias(hoy, categorias, activo)
 
@@ -283,27 +334,31 @@ def mostrar_categorias(hoy, categorias, activo):
 
 # --- Semana -------------------------------------------------------------------------------------
 
-def mostrar_semana(trozos, antes, ahora):
-    lunes = stats.lunes_de(ahora.date())
+def mostrar_semana(trozos, antes, elegido, ahora):
+    lunes = stats.lunes_de(elegido)
+    en_curso = lunes == stats.lunes_de(ahora.date())
     esta = stats.por_dia(trozos, lunes)
     pasada = stats.por_dia(trozos, lunes - timedelta(days=7))
     total = int(esta.sum())
 
     with seccion("semana"):
-        titular("Tu <em>semana</em>")
+        domingo = lunes + timedelta(days=6)
+        titular("Tu <em>semana</em>" if en_curso else "Esa <em>semana</em>")
         st.html(f'<p class="cifra">{duracion(total)}</p>')
-        nota(comparar(total, antes))
+        nota(f"Del {stats.fecha_larga(lunes)} al {stats.fecha_larga(domingo)}. "
+             + comparar(total, antes if en_curso else int(pasada.sum()), en_curso))
 
-        hoy = ahora.weekday()
+        hoy = ahora.weekday() if en_curso else 6
+        marcado = elegido.weekday()
         datos = pd.DataFrame({
             "dia": [d.capitalize() for d in DIAS], "corto": [d[:3] for d in DIAS],
             "esta": esta.to_numpy() / 3600, "pasada": (pasada / 3600).where(pasada > 0).to_numpy(),
             "t_esta": ["—" if n > hoy else duracion(s) for n, s in enumerate(esta)],
             "t_pasada": [duracion(s) for s in pasada],
-            "es_hoy": [n == hoy for n in range(7)],
+            "es_hoy": [n == marcado for n in range(7)],
         })
-        pistas = [alt.Tooltip("dia:N", title="Día"), alt.Tooltip("t_esta:N", title="Esta semana"),
-                  alt.Tooltip("t_pasada:N", title="Semana pasada")]
+        pistas = [alt.Tooltip("dia:N", title="Día"), alt.Tooltip("t_esta:N", title="Esa semana"),
+                  alt.Tooltip("t_pasada:N", title="La anterior")]
         base = alt.Chart(datos).encode(
             x=alt.X("corto:N", sort=None, axis=alt.Axis(labelAngle=0, grid=False)), tooltip=pistas)
         eje = alt.Axis(tickCount=4, labelExpr="datum.value + ' h'")
@@ -314,24 +369,25 @@ def mostrar_semana(trozos, antes, ahora):
         marcas = base.mark_tick(size=32, thickness=2, color=COLOR["metal"]).encode(y=alt.Y("pasada:Q", axis=eje))
         st.html(
             '<ul class="leyenda">'
-            f'<li><span class="muestra" style="background: {COLOR["primary"]}"></span>Hoy</li>'
+            f'<li><span class="muestra" style="background: {COLOR["primary"]}"></span>{"Hoy" if elegido == ahora.date() else "Día elegido"}</li>'
             f'<li><span class="muestra" style="background: {TEMA["series"][2]}"></span>Otros días</li>'
-            '<li><span class="muestra raya"></span>El mismo día, la semana pasada</li></ul>'
+            '<li><span class="muestra raya"></span>El mismo día, la semana anterior</li></ul>'
         )
         resumen = ", ".join(f"{DIAS[n]} {duracion(s)}" for n, s in enumerate(esta) if n <= hoy)
-        grafico(alt.layer(barras, marcas), 300, "barras", f"Horas activas por día esta semana: {resumen}.")
+        grafico(alt.layer(barras, marcas), 300, "barras", f"Horas activas por día de la semana: {resumen}.")
         with st.expander("Ver en tabla"):
-            tabla(["Día", "Esta semana", "Semana pasada"],
+            tabla(["Día", "Esa semana", "La anterior"],
                   datos[["dia", "t_esta", "t_pasada"]].itertuples(index=False))
 
 
-def comparar(total, antes):
+def comparar(total, antes, en_curso):
+    cuando = "la semana pasada a estas alturas" if en_curso else "la semana anterior"
     if not antes:
-        return "Aún no hay datos de la semana pasada para comparar."
+        return f"No hay datos de {cuando.split(' a ')[0]} para comparar."
     diferencia = total - antes
     if abs(diferencia) < 60:
-        return "Lo mismo que la semana pasada a estas alturas."
-    return f"{duracion(abs(diferencia))} {'más' if diferencia > 0 else 'menos'} que la semana pasada a estas alturas."
+        return f"Lo mismo que {cuando}."
+    return f"{duracion(abs(diferencia))} {'más' if diferencia > 0 else 'menos'} que {cuando}."
 
 
 # --- Horas --------------------------------------------------------------------------------------

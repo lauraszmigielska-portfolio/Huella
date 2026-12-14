@@ -4,6 +4,8 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
+MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+         "septiembre", "octubre", "noviembre", "diciembre"]
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 COLUMNAS = ["app", "categoria", "fecha", "hora", "inactivo", "segundos"]
 
@@ -81,3 +83,8 @@ def hora_fuerte(tabla):
     if tabla.to_numpy().max() <= 0:
         return None
     return tabla.stack().idxmax()
+
+
+def fecha_larga(fecha):
+    """"domingo 13 de diciembre"."""
+    return f"{DIAS[fecha.weekday()]} {fecha.day} de {MESES[fecha.month - 1]}"

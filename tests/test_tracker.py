@@ -44,6 +44,30 @@ def sim(conn):
     return Simulador(conn)
 
 
+def test_una_pelicula_cuenta_como_uso():
+    sonando = {"vlc.exe": True}
+    actividad = tracker.Actividad(lambda app: sonando.get(app, False))
+    vlc = Ventana("vlc.exe", "")
+    assert actividad.segundos(T0, vlc, 10) == 10            # sin mirar el sonido todavía
+    assert actividad.segundos(T0 + 3600, vlc, 3600) == 0     # una hora sin tocar nada, con la peli sonando
+    sonando["vlc.exe"] = False                               # se acaba la peli
+    assert actividad.segundos(T0 + 3700, vlc, 3700) == 100   # cuenta desde que dejó de sonar
+    assert actividad.segundos(T0 + 3710, vlc, 5) == 5        # vuelve a tocar algo
+
+
+def test_el_sonido_de_otra_app_no_cuenta():
+    actividad = tracker.Actividad(lambda app: app == "spotify.exe")
+    assert actividad.segundos(T0, CHROME, 600) == 600
+
+
+def test_sin_tocar_nada_y_con_peli_no_queda_inactiva(sim):
+    actividad = tracker.Actividad(lambda app: True)
+    for _ in range(300):
+        sim.registrador.mirar(sim.t, CODE, actividad.segundos(sim.t, CODE, sim.t - T0), Ajustes())
+        sim.t += 2
+    assert sim.cerrar() == [("Code.exe", 0, 600, 0)]
+
+
 def test_cambio_de_app_a_los_30_segundos(sim):
     sim.pasa(30, CODE).pasa(10, CHROME)
     assert sim.cerrar() == [("Code.exe", 0, 30, 0), ("chrome.exe", 30, 40, 0)]
